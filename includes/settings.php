@@ -25,8 +25,8 @@ add_action( 'acf/init', function () {
 function dacs_f( $key, $name, $label, $type, $extra = array() ) {
 	return array_merge( array( 'key' => 'field_dacs_' . $key, 'name' => $name, 'label' => $label, 'type' => $type, 'instructions' => '', 'required' => 0, 'wrapper' => array( 'width' => '', 'class' => '', 'id' => '' ) ), $extra );
 }
-function dacs_toggle( $key, $label, $instructions ) {
-	return dacs_f( $key, 'dacs_enable_' . $key, $label, 'true_false', array( 'instructions' => $instructions, 'ui' => 1, 'ui_on_text' => 'Enabled', 'ui_off_text' => 'Disabled', 'default_value' => 1, 'wrapper' => array( 'width' => '33', 'class' => '', 'id' => '' ) ) );
+function dacs_toggle( $key, $label, $instructions, $default = 1 ) {
+	return dacs_f( $key, 'dacs_enable_' . $key, $label, 'true_false', array( 'instructions' => $instructions, 'ui' => 1, 'ui_on_text' => 'Enabled', 'ui_off_text' => 'Disabled', 'default_value' => $default, 'wrapper' => array( 'width' => '33', 'class' => '', 'id' => '' ) ) );
 }
 function dacs_tab( $key, $label ) {
 	return dacs_f( 'tab_' . $key, '', $label, 'tab', array( 'placement' => 'top', 'endpoint' => 0 ) );
@@ -49,6 +49,7 @@ add_action( 'acf/include_fields', function () {
 			dacs_toggle( 'scheduling', 'Enable / Disable: Self-Scheduling', 'Phreesia booking widget for [phreesia_widget].' ),
 			dacs_toggle( 'blog', 'Enable / Disable: Blog Schema', 'BlogPosting schema for blog posts, with a provider as author and an optional medical reviewer.' ),
 			dacs_toggle( 'privacy', 'Enable / Disable: User Privacy', 'Hides WordPress login names from visitors: the REST API user list, ?author= lookups and oEmbed author details. Logged-in editors are unaffected.' ),
+			dacs_toggle( 'reviews', 'Enable / Disable: Reviews', 'Google reviews from the Forefront Reviews API for [clinic_reviews] and [clinic_review_summary], with the rating added to provider schema. Set up under the Reviews tab.', 0 ),
 
 			dacs_tab( 'scheduling', 'Self-Scheduling' ),
 			// Same key and name as the old "Phreesia Connections" field, so the saved URL carries over untouched.
@@ -63,6 +64,23 @@ add_action( 'acf/include_fields', function () {
 			dacs_f( 'map_height', 'dacs_map_height', 'Map Height', 'text', array( 'default_value' => '500px', 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),
 			dacs_f( 'map_show_cards', 'dacs_map_show_cards', 'Show Location List', 'true_false', array( 'instructions' => 'List of locations beside the map. Clicking one flies to it.', 'ui' => 1, 'default_value' => 1 ) ),
 			dacs_f( 'map_link_text', 'dacs_map_link_text', 'Booking Link Text', 'text', array( 'default_value' => 'Book Appointment' ) ),
+
+			dacs_tab( 'reviews', 'Reviews' ),
+			dacs_f( 'reviews_status', '', 'Status', 'message', array( 'message' => 'Switch on <strong>Reviews</strong> under Modules and save to see sync status here.' ) ), // replaced by the Reviews module (acf/load_field)
+			dacs_f( 'reviews_api_key', 'dacs_reviews_api_key', 'Reviews API Key', 'password', array( 'instructions' => 'Forefront Reviews API key (starts with <code>ffd_live_</code>). One key per site. <code>define( \'DACS_REVIEWS_API_KEY\', \'…\' );</code> in wp-config.php overrides this field.', 'wrapper' => array( 'width' => '50', 'class' => '', 'id' => '' ) ) ),
+			dacs_f( 'reviews_per_page', 'dacs_reviews_per_page', 'Reviews per Load', 'number', array( 'instructions' => 'Shown at first and added by each "Load More Reviews". The shortcode\'s <code>count</code> overrides it.', 'default_value' => 10, 'min' => 1, 'max' => 100, 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),
+			dacs_f( 'reviews_hide_empty', 'dacs_reviews_hide_empty', 'Hide Rating-Only Reviews', 'true_false', array( 'instructions' => 'Leave rating-only reviews (stars, no text) out of the list. The average and "Based on N reviews" still count them.', 'ui' => 1, 'default_value' => 0, 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),
+			dacs_f( 'reviews_schema', 'dacs_reviews_schema', 'Rating in Provider Schema', 'true_false', array( 'instructions' => 'Adds aggregateRating and the latest reviews to the provider\'s JSON-LD (needs the Schema module).', 'ui' => 1, 'default_value' => 1 ) ),
+			dacs_f( 'reviews_help', '', 'Shortcodes', 'message', array( 'message' =>
+				'<table class="widefat striped" style="max-width:820px"><tbody>'
+				. '<tr><td style="width:42%"><code>[clinic_reviews]</code></td><td>On a provider page: that provider\'s reviews (its <strong>Reviews Subject</strong>, side panel when editing the provider).</td></tr>'
+				. '<tr><td><code>[clinic_reviews count="25"]</code></td><td>Reviews per load. Default: Reviews per Load above.</td></tr>'
+				. '<tr><td><code>[clinic_reviews show_summary="false"]</code></td><td>Hides the "Based on N patient reviews" heading.</td></tr>'
+				. '<tr><td><code>[clinic_reviews subject="clinic:496"]</code></td><td>Any page: a clinic (<code>clinic:</code>), provider (<code>provider:</code>) or Google listing (<code>listing:</code>). Added to the sync automatically.</td></tr>'
+				. '<tr><td><code>[clinic_review_summary]</code></td><td>Score, stars and count only. Takes <code>subject="…"</code> too.</td></tr>'
+				. '</tbody></table>'
+				. '<p class="description">Find ids with Sync now (provider pages fill in by name) or in the Status table above. Shortcodes from the old plugin keep working; its <code>location="…"</code> numbers are ignored.</p>'
+			) ),
 		),
 	) );
 

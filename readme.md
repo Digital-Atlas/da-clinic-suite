@@ -1,6 +1,6 @@
 # Digital Atlas Clinic Suite
 
-One plugin for Digital Atlas dermatology sites. It replaces three plugins and adds blog author schema:
+One plugin for Digital Atlas dermatology sites. It replaces four plugins and adds blog author schema:
 
 | Module | Replaces | Shortcode |
 |---|---|---|
@@ -9,6 +9,7 @@ One plugin for Digital Atlas dermatology sites. It replaces three plugins and ad
 | **Self-Scheduling** | Phreesia Self-Scheduling Widget v2.4 | `[phreesia_widget]` |
 | **Blog Schema** | — (new in 3.2) | — (edits Yoast's graph, or prints its own) |
 | **User Privacy** | — (new in 3.3) | — (hides login names from visitors) |
+| **Reviews** | FFD Location Reviews Sync v3.2 | `[clinic_reviews]`, `[clinic_review_summary]` |
 
 Each module is switched on or off under **Clinic Settings → Modules**. A module that is off loads no code. Its shortcode renders nothing, so pages never show raw shortcode text.
 

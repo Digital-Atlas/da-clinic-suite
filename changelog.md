@@ -1,8 +1,19 @@
 # Digital Atlas Clinic Suite — Changelog
 
-**Current Version:** 3.3.2
+**Current Version:** 3.4.0
 
 ---
+
+### [v3.4.0] - New module: Reviews (replaces FFD Location Reviews Sync)
+* **Forefront Reviews API (partner v1):** Google reviews come from `https://forefrontdermatology.com/api/partner/v1`, which replaces the retired `/wp-json/ep/v1` endpoints. Calls are server-side only, and the key lives in **Clinic Settings → Reviews** or `DACS_REVIEWS_API_KEY` in wp-config.php.
+* **Local copy, daily sync:** reviews are stored in their own table (`{prefix}dacs_reviews`), keyed on Google's review id. Each listing is loaded once by cursor, then a daily WP-Cron run applies `/reviews/changes`, which picks up edited reviews and deletes ones Google removed. Duplicate registry entries are de-duplicated on `canonical_listing_id`. A missing or expired key changes nothing, so the stored reviews stay up until it's fixed.
+* **Every review counted:** rating-only reviews (no text) are now stored and counted, so the average and "Based on N reviews" match Google. The old plugin dropped them, which is why its counts were low. **Hide Rating-Only Reviews** leaves them out of the list but not out of the totals. The list is newest first. It used to be sorted by rating.
+* **Provider mapping:** new **Reviews Subject** field on provider posts (e.g. `provider:157`). **Sync now** fills empty ones by matching names against the API's provider list, and only fills a match that is unambiguous. Any subject works on any page: `[clinic_reviews subject="clinic:496"]`.
+* **Same shortcodes and markup:** `[clinic_reviews]` and `[clinic_review_summary]` keep their names, `ffd-*` classes and look. Load More uses a public read-only REST route (`/wp-json/dacs/v1/reviews`) instead of admin-ajax with a nonce, so it keeps working on cached pages. No jQuery.
+* **Schema in JSON-LD:** the old microdata (a second, separate `Physician` entity) is gone. `aggregateRating` and the latest reviews with text are added to the provider's existing `IndividualPhysician` node. Needs the Schema module. New filter `dacs_schema_provider` (node, post ID). Reviews filters: `dacs_reviews_subjects`, `dacs_reviews_schema_count`, `dacs_reviews_author_name`, action `dacs_reviews_synced`.
+* **Old plugin data removal:** once the old plugin is inactive, the Reviews tab shows what it left behind (its `clinic_review` posts and their meta, `ffd_agg_stats_*` totals, cached shortcode HTML, its daily sync). **Delete old review data** removes all of it after a confirmation. New reviews are not affected.
+* **Shortcode reference** on the Reviews tab.
+* **Off by default.** While the old plugin is active the module stays paused. Modules can now set a default (`'default' => false`).
 
 ### [v3.3.2] - Fix: Zoom Level ignored on maps with several locations
 * **Zoom Level now applies to multi-location maps:** with two or more locations, the map fits all markers in view but capped that fit at zoom 14, whatever Zoom Level was set to. Offices next door to each other (Gainesville's 114 and 120 NW 76th Dr, about 30 m apart) showed as one pin even at Zoom Level 20. The cap is now the Zoom Level setting itself.

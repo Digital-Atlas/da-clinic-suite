@@ -395,6 +395,9 @@ function dacs_inject_schema() {
             else { $provider_entity["identifier"] = ["@type" => "PropertyValue", "name" => "NPI", "value" => $npi]; }
         }
 
+        // v3.4.0: lets other modules (Reviews) add to the provider node, e.g. aggregateRating.
+        $provider_entity = apply_filters( 'dacs_schema_provider', $provider_entity, $post_id );
+
         // ProfilePage with the Yoast WebPage @id (merges into one page entity), about the provider.
         $profile_page = ["@type" => "ProfilePage", "@id" => get_permalink($post_id), "name" => get_the_title($post_id), "mainEntity" => ["@id" => $provider_entity["@id"]]];
         dacs_print_schema( ["@context" => "https://schema.org", "@graph" => [$profile_page, $provider_entity]] );
