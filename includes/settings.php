@@ -57,7 +57,7 @@ add_action( 'acf/include_fields', function () {
 
 			dacs_tab( 'map', 'HIPAA Map' ),
 			dacs_f( 'map_msg', '', 'Locations', 'message', array( 'message' => 'Map markers come from <strong>Locations</strong> below: name, address, phone, hours, coordinates (Latitude / Longitude) and Booking Page URL. Shortcode: <code>[freshpaint_map]</code>. Options: <code>height="600px" show_cards="true" focus="2" color="#307a99"</code>.' ) ),
-			dacs_f( 'map_zoom', 'dacs_map_zoom', 'Zoom Level', 'number', array( 'default_value' => 10, 'min' => 1, 'max' => 20, 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),
+			dacs_f( 'map_zoom', 'dacs_map_zoom', 'Zoom Level', 'number', array( 'instructions' => 'With one location, the starting zoom. With several, the map fits them all but zooms in no closer than this.', 'default_value' => 10, 'min' => 1, 'max' => 20, 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),
 			dacs_f( 'map_zoom_on_click', 'dacs_map_zoom_on_click', 'Zoom on Click', 'number', array( 'instructions' => 'When a location card is clicked or focused.', 'default_value' => 14, 'min' => 1, 'max' => 22, 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),
 			dacs_f( 'map_marker_color', 'dacs_map_marker_color', 'Marker Colour', 'color_picker', array( 'default_value' => '#307a99', 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),
 			dacs_f( 'map_height', 'dacs_map_height', 'Map Height', 'text', array( 'default_value' => '500px', 'wrapper' => array( 'width' => '25', 'class' => '', 'id' => '' ) ) ),

@@ -82,14 +82,14 @@
 			}
 		});
 
-		// Initial view: focused location, else fit all, else the single location.
+		// Initial view: focused location, else fit all (zoomed in no further than the Zoom Level setting), else the single location.
 		var f = findFocus(markers, cfg.focus);
 		if (f >= 0) {
 			map.jumpTo({ center: markers[f].lngLat, zoom: cfg.zoomOnClick });
 		} else if (markers.length >= 2) {
 			var bounds = new maplibregl.LngLatBounds(markers[0].lngLat, markers[0].lngLat);
 			markers.forEach(function (m) { bounds.extend(m.lngLat); });
-			map.fitBounds(bounds, { padding: 40, maxZoom: Math.min(cfg.zoom, 14), linear: true });
+			map.fitBounds(bounds, { padding: 40, maxZoom: cfg.zoom, linear: true });
 		} else {
 			map.jumpTo({ center: markers[0].lngLat, zoom: cfg.zoom });
 		}

@@ -1,8 +1,12 @@
 # Digital Atlas Clinic Suite — Changelog
 
-**Current Version:** 3.3.1
+**Current Version:** 3.3.2
 
 ---
+
+### [v3.3.2] - Fix: Zoom Level ignored on maps with several locations
+* **Zoom Level now applies to multi-location maps:** with two or more locations, the map fits all markers in view but capped that fit at zoom 14, whatever Zoom Level was set to. Offices next door to each other (Gainesville's 114 and 120 NW 76th Dr, about 30 m apart) showed as one pin even at Zoom Level 20. The cap is now the Zoom Level setting itself.
+* Sites with Zoom Level 14 or lower see no change. Single-location maps and Focus are unchanged.
 
 ### [v3.3.1] - Security fix: UiCore save-styles cleanup bypass
 * **Cleanup now runs whatever the route's letter case:** WordPress matches REST routes case-insensitively, so the widened permission check on UiCore's save-styles endpoint also applied to requests like `/uicore-blocks/v1/Save-Styles`. The `<`-stripping that makes that permission safe compared the route exactly, so a mixed-case request skipped it and a Contributor could store `</style><script>` in a post's styles. The route is now lowercased before the comparison.
