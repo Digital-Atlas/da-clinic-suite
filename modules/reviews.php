@@ -119,14 +119,50 @@ function dacs_reviews_get( $path, $args = array() ) {
 			continue;
 		}
 		if ( $code !== 200 ) {
-			$api_code = is_array( $body ) && ! empty( $body['code'] ) ? (string) $body['code'] : 'http_' . $code;
-			$msg      = is_array( $body ) && ! empty( $body['message'] ) ? (string) $body['message'] : 'HTTP ' . $code;
-			return new WP_Error( 'dacs_reviews_' . $api_code, $api_code . ': ' . $msg, array( 'status' => $code, 'errors' => $body['errors'] ?? null ) );
+			if ( is_array( $body ) && ! empty( $body['code'] ) ) {
+				$api_code = (string) $body['code'];
+				$msg      = $api_code . ': ' . ( $body['message'] ?? 'HTTP ' . $code );
+			} else {
+				// Not the API's own JSON: something in front of it (firewall / CDN) answered. Say what, so it can be fixed.
+				$api_code = 'blocked_' . $code;
+				$msg      = dacs_reviews_describe_block( $res, $code );
+			}
+			return new WP_Error( 'dacs_reviews_' . $api_code, $msg, array( 'status' => $code, 'errors' => $body['errors'] ?? null, 'blocked' => strpos( $api_code, 'blocked_' ) === 0 ) );
 		}
 		if ( ! is_array( $body ) ) return new WP_Error( 'dacs_reviews_bad_json', 'The API answered with something that is not JSON.' );
 		return $body;
 	}
 	return new WP_Error( 'dacs_reviews_rate_limited', 'rate_limited: the API asked us to slow down. The next sync will carry on.' );
+}
+
+/** Human-readable account of a non-API refusal: who answered (server, Cloudflare ray) and the page title. */
+function dacs_reviews_describe_block( $res, $code ) {
+	$server = trim( (string) wp_remote_retrieve_header( $res, 'server' ) );
+	$ray    = trim( (string) wp_remote_retrieve_header( $res, 'cf-ray' ) );
+	$type   = trim( (string) wp_remote_retrieve_header( $res, 'content-type' ) );
+	$title  = '';
+	if ( preg_match( '#<title[^>]*>(.*?)</title>#is', (string) wp_remote_retrieve_body( $res ), $m ) ) {
+		$title = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ) ) ) );
+	}
+	$parts = array_filter( array(
+		$server !== '' ? 'server: ' . $server : '',
+		$ray !== '' ? 'cf-ray: ' . $ray : '',
+		$title !== '' ? 'page: "' . mb_substr( $title, 0, 120 ) . '"' : ( $type !== '' ? 'content-type: ' . $type : '' ),
+	) );
+	return 'HTTP ' . (int) $code . ' from a firewall or CDN in front of the API, not the API itself'
+		. ( $parts ? ' (' . implode( ', ', $parts ) . ')' : '' )
+		. '. This server\'s requests are being blocked before they reach the API; Forefront needs to allow them.';
+}
+
+/** This server's outbound IP, for asking Forefront to allow it. Looked up only after a block, at most hourly. */
+function dacs_reviews_outbound_ip() {
+	$ip = get_transient( 'dacs_reviews_outbound_ip' );
+	if ( $ip !== false ) return (string) $ip;
+	$res = wp_remote_get( 'https://www.cloudflare.com/cdn-cgi/trace', array( 'timeout' => 8 ) );
+	$ip  = '';
+	if ( ! is_wp_error( $res ) && preg_match( '/^ip=([0-9a-f.:]+)$/mi', (string) wp_remote_retrieve_body( $res ), $m ) ) $ip = $m[1];
+	set_transient( 'dacs_reviews_outbound_ip', $ip, HOUR_IN_SECONDS );
+	return $ip;
 }
 
 /** One API review as a table row, or null. */
@@ -300,8 +336,13 @@ function dacs_reviews_sync( $opts = array() ) {
 		if ( is_wp_error( $res ) ) {
 			$status = (int) ( ( $res->get_error_data() ?: array() )['status'] ?? 0 );
 			if ( in_array( $status, array( 401, 403 ), true ) || $res->get_error_code() === 'dacs_reviews_no_key' ) {
-				// Missing, wrong or expired key: change nothing, so the stored reviews keep showing until it's fixed.
+				// Missing, wrong or expired key, or a firewall refusing this server: change nothing, so the stored
+				// reviews keep showing until it's fixed.
 				$state['error'] = $res->get_error_message();
+				if ( ! empty( ( $res->get_error_data() ?: array() )['blocked'] ) && ( $ip = dacs_reviews_outbound_ip() ) !== '' ) {
+					$state['error'] .= "\nThis server's outbound IP is " . $ip . ': send it to Forefront with the details above.';
+					$res = new WP_Error( $res->get_error_code(), $state['error'], $res->get_error_data() );
+				}
 				dacs_reviews_save_state( $state );
 				delete_transient( 'dacs_reviews_lock' );
 				return $res;
@@ -377,6 +418,10 @@ function dacs_reviews_sync( $opts = array() ) {
 		unset( $state['listings'][ $lid ] );
 	}
 
+	if ( $errors && preg_match( '/firewall or CDN/', implode( ' ', $errors ) ) ) {
+		$ip = dacs_reviews_outbound_ip();
+		if ( $ip !== '' ) $errors[] = 'This server\'s outbound IP is ' . $ip . ': send it to Forefront with the details above.';
+	}
 	$state['error'] = implode( "\n", $errors );
 	if ( ! $errors ) $state['last_ok'] = time();
 	$state['log'] = $log;

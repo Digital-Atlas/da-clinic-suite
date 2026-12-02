@@ -1,8 +1,13 @@
 # Digital Atlas Clinic Suite — Changelog
 
-**Current Version:** 3.4.0
+**Current Version:** 3.4.1
 
 ---
+
+### [v3.4.1] - Reviews: say what blocked the API
+* **Clear errors when a firewall answers:** a refusal that isn't the API's own JSON (an HTML 403 from a firewall or CDN in front of forefrontdermatology.com) showed only `http_403: HTTP 403`. The Reviews tab and Sync now notice now report who answered (`server`, Cloudflare `cf-ray`, page title) and this server's outbound IP, which is what Forefront needs to allow the site. The API's own refusals (`invalid_api_key`, `rate_limited` …) are reported as before.
+* The outbound IP is looked up only after a blocked request, at most once an hour, through `https://www.cloudflare.com/cdn-cgi/trace`.
+* A blocked request is handled like a key problem: the sync stops and changes nothing, so stored reviews keep showing.
 
 ### [v3.4.0] - New module: Reviews (replaces FFD Location Reviews Sync)
 * **Forefront Reviews API (partner v1):** Google reviews come from `https://forefrontdermatology.com/api/partner/v1`, which replaces the retired `/wp-json/ep/v1` endpoints. Calls are server-side only, and the key lives in **Clinic Settings → Reviews** or `DACS_REVIEWS_API_KEY` in wp-config.php.
