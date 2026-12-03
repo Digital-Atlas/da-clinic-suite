@@ -1,8 +1,12 @@
 # Digital Atlas Clinic Suite — Changelog
 
-**Current Version:** 3.4.1
+**Current Version:** 3.4.2
 
 ---
+
+### [v3.4.2] - Schema: procedure follow-up and sources
+* **Procedure pages now output `followup` and `sameAs`:** the Procedure Follow-Up and Source of Truth fields were saved but never printed. The procedure entity now includes them, the same way condition pages already print Source of Truth.
+* No other changes.
 
 ### [v3.4.1] - Reviews: say what blocked the API
 * **Clear errors when a firewall answers:** a refusal that isn't the API's own JSON (an HTML 403 from a firewall or CDN in front of forefrontdermatology.com) showed only `http_403: HTTP 403`. The Reviews tab and Sync now notice now report who answered (`server`, Cloudflare `cf-ray`, page title) and this server's outbound IP, which is what Forefront needs to allow the site. The API's own refusals (`invalid_api_key`, `rate_limited` …) are reported as before.

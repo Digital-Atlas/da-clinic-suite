@@ -147,6 +147,10 @@ function dacs_inject_schema() {
             if (!empty($alts)) $procedure_entity["alternateName"] = array_filter(array_map('trim', explode("\n", $alts)));
             $prep = get_field('procedure_preparation', $post_id);
             if (!empty($prep)) $procedure_entity["preparation"] = $prep;
+            $followup = get_field('procedure_followup', $post_id);
+            if (!empty($followup)) $procedure_entity["followup"] = $followup;
+            $sources = get_field('source_of_truth', $post_id);
+            if ( is_array($sources) ) { foreach ($sources as $s) { if (!empty($s['same_as'])) $procedure_entity["sameAs"][] = $s['same_as']; } }
 
             // NEW: Codes Repeater for Procedures
             $procedure_codes = get_field('codes', $post_id);
