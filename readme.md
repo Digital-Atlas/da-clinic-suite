@@ -1,6 +1,6 @@
 # Digital Atlas Clinic Suite
 
-One plugin for Digital Atlas dermatology sites. It replaces four plugins and adds blog author schema:
+One plugin for Digital Atlas dermatology sites. It replaces four plugins and adds blog author schema and CTA tracking:
 
 | Module | Replaces | Shortcode |
 |---|---|---|
@@ -10,6 +10,7 @@ One plugin for Digital Atlas dermatology sites. It replaces four plugins and add
 | **Blog Schema** | — (new in 3.2) | — (edits Yoast's graph, or prints its own) |
 | **User Privacy** | — (new in 3.3) | — (hides login names from visitors) |
 | **Reviews** | FFD Location Reviews Sync v3.2 | `[clinic_reviews]`, `[clinic_review_summary]` |
+| **CTA Tracking** | — (new in 3.5) | — (adds `dacs-cta-*` classes to booking links for Freshpaint) |
 
 Each module is switched on or off under **Clinic Settings → Modules**. A module that is off loads no code. Its shortcode renders nothing, so pages never show raw shortcode text.
 
@@ -38,6 +39,19 @@ The Freshpaint environment ID is global (`DACS_FRESHPAINT_ENV_ID` in `da-clinic-
 [phreesia_widget loading="eager"]
 ```
 `location` uses that location's Phreesia URL, falling back to the global one. Several widgets can sit on one page. The iframe is lazy-loaded by default; use `loading="eager"` when the widget is at the top of the page (filter: `dacs_scheduling_iframe_loading`).
+
+## CTA tracking (Freshpaint)
+
+The CTA Tracking module adds the class `dacs-cta-book-appointment` and `data-dacs-cta="book_appointment"` to every booking link: each location's Booking Page URL and Phreesia URL, the global Phreesia URL, and standard paths such as `/schedule-appointment` and `/book-appointment`. Each link also gets `dacs-cta-at-{top-bar|header|mobile-menu|footer|content}`.
+
+In each site's Freshpaint environment, create one event:
+
+* **Name:** `da_book_appointment_click` (the `da_` prefix marks Digital Atlas standard events)
+* **Type:** Click
+* **CSS selector:** `.dacs-cta-book-appointment`
+* **Destinations:** Google Analytics 4 (Proxy) on
+
+Use the class, not the data attribute: Freshpaint records only an element's class, id and href, and its selectors can't match anything else. Filter `dacs_cta_rules` adds CTAs, URLs or selectors.
 
 ## Moving a site to the suite
 

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Digital Atlas Clinic Suite
  * Plugin URI:  https://github.com/Digital-Atlas/da-clinic-suite
- * Description: Clinic Settings, EEAT medical schema, blog author schema, HIPAA-compliant Freshpaint map, Phreesia self-scheduling and Google reviews in one plugin. Each module can be switched on or off under Clinic Settings.
- * Version:     3.4.2
+ * Description: Clinic Settings, EEAT medical schema, blog author schema, HIPAA-compliant Freshpaint map, Phreesia self-scheduling, Google reviews and CTA tracking attributes in one plugin. Each module can be switched on or off under Clinic Settings.
+ * Version:     3.5.0
  * Author:      Digital Atlas
  * Requires PHP: 7.4
  * Text Domain: da-clinic-suite
@@ -14,7 +14,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'DACS_VERSION', '3.4.2' );
+define( 'DACS_VERSION', '3.5.0' );
 define( 'DACS_FILE', __FILE__ );
 define( 'DACS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DACS_URL', plugin_dir_url( __FILE__ ) );
@@ -45,6 +45,7 @@ function dacs_modules() {
 		'scheduling' => array( 'label' => 'Self-Scheduling', 'file' => 'modules/scheduling.php', 'legacy_fn' => '_phreesia_widget',         'legacy' => 'Phreesia Self-Scheduling Widget' ),
 		'blog'       => array( 'label' => 'Blog Schema',     'file' => 'modules/blog.php',       'legacy_fn' => '',                         'legacy' => '' ),
 		'privacy'    => array( 'label' => 'User Privacy',    'file' => 'modules/user-privacy.php', 'legacy_fn' => '',                       'legacy' => '' ),
+		'tracking'   => array( 'label' => 'CTA Tracking',    'file' => 'modules/tracking.php',   'legacy_fn' => '',                         'legacy' => '' ),
 		// Off until switched on: it needs an API key and provider mapping before it can show anything.
 		'reviews'    => array( 'label' => 'Reviews',         'file' => 'modules/reviews.php',    'legacy_fn' => 'ffd_sync_location_reviews', 'legacy' => 'FFD Location Reviews Sync', 'default' => false ),
 	);

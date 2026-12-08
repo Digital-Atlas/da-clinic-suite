@@ -49,6 +49,7 @@ add_action( 'acf/include_fields', function () {
 			dacs_toggle( 'scheduling', 'Enable / Disable: Self-Scheduling', 'Phreesia booking widget for [phreesia_widget].' ),
 			dacs_toggle( 'blog', 'Enable / Disable: Blog Schema', 'BlogPosting schema for blog posts, with a provider as author and an optional medical reviewer.' ),
 			dacs_toggle( 'privacy', 'Enable / Disable: User Privacy', 'Hides WordPress login names from visitors: the REST API user list, ?author= lookups and oEmbed author details. Logged-in editors are unaffected.' ),
+			dacs_toggle( 'tracking', 'Enable / Disable: CTA Tracking', 'Adds the class dacs-cta-book-appointment to booking links (header, menu, footer, content) so the Freshpaint event da_book_appointment_click can track them on every site. Sends nothing itself.' ),
 			dacs_toggle( 'reviews', 'Enable / Disable: Reviews', 'Google reviews from the Forefront Reviews API for [clinic_reviews] and [clinic_review_summary], with the rating added to provider schema. Set up under the Reviews tab.', 0 ),
 
 			dacs_tab( 'scheduling', 'Self-Scheduling' ),

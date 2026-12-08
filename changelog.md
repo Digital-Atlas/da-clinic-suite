@@ -1,8 +1,16 @@
 # Digital Atlas Clinic Suite — Changelog
 
-**Current Version:** 3.4.2
+**Current Version:** 3.5.0
 
 ---
+
+### [v3.5.0] - New module: CTA Tracking
+* **Booking links tagged for Freshpaint:** a new CTA Tracking module adds the class `dacs-cta-book-appointment` (plus `data-dacs-cta="book_appointment"`) to every link that points to a booking page, so one Freshpaint event with the selector `.dacs-cta-book-appointment` tracks booking clicks on every site, whatever its booking URL. Freshpaint records only class, id and href, which is why the selector uses the class and not the data attribute.
+* **What counts as a booking link:** each location's Booking Page URL and Phreesia URL, the global Phreesia URL, and the standard paths `/schedule-appointment`, `/schedule-an-appointment`, `/book-appointment`, `/book-an-appointment`, `/request-appointment`, `/request-an-appointment`, `/book-online`. A Booking Page URL that is just the homepage is ignored, so it can't tag every internal link. ZocDoc links are not tagged.
+* **Placement:** each tagged link also gets `dacs-cta-at-{top-bar|header|mobile-menu|footer|content}` and `data-dacs-placement`, worked out from the UiCore header, top bar, mobile drawer and footer.
+* **Header menus added after load** (sticky headers, mobile drawers) are tagged as they appear, and a click is tagged before Freshpaint reads it.
+* Sends nothing itself and loads one small deferred script (`assets/tracking.js`). On by default, with its own switch under **Clinic Settings → Modules**. Filter `dacs_cta_rules` to add CTAs, URLs or CSS selectors.
+* **Freshpaint setup per site:** create a Click event named `da_book_appointment_click` with CSS selector `.dacs-cta-book-appointment` and turn on Google Analytics 4 (Proxy) for it.
 
 ### [v3.4.2] - Schema: procedure follow-up and sources
 * **Procedure pages now output `followup` and `sameAs`:** the Procedure Follow-Up and Source of Truth fields were saved but never printed. The procedure entity now includes them, the same way condition pages already print Source of Truth.
