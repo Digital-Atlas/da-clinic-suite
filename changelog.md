@@ -1,8 +1,12 @@
 # Digital Atlas Clinic Suite — Changelog
 
-**Current Version:** 3.5.0
+**Current Version:** 3.5.1
 
 ---
+
+### [v3.5.1] - Fix: location links counted as booking clicks
+* **Only real booking links are tagged:** 3.5.0 treated every location's Booking Page URL as a booking link. Many sites set that field to the location's own page (Seacoast: `/location/dover-nh/` and four more), so menu items, location cards and footer links all got `dacs-cta-book-appointment` and their clicks would have counted as bookings. A Booking Page URL now counts only when it points to another site (an external scheduler). Booking pages on the site itself are still tagged through the standard paths (`/schedule-appointment`, `/book-appointment` …), and Phreesia URLs are unchanged.
+* Clicks recorded under `da_book_appointment_click` on a 3.5.0 site may include location-link clicks.
 
 ### [v3.5.0] - New module: CTA Tracking
 * **Booking links tagged for Freshpaint:** a new CTA Tracking module adds the class `dacs-cta-book-appointment` (plus `data-dacs-cta="book_appointment"`) to every link that points to a booking page, so one Freshpaint event with the selector `.dacs-cta-book-appointment` tracks booking clicks on every site, whatever its booking URL. Freshpaint records only class, id and href, which is why the selector uses the class and not the data attribute.

@@ -14,9 +14,10 @@
  * Freshpaint event (one per site environment): da_book_appointment_click, type Click, CSS selector
  *   .dacs-cta-book-appointment
  *
- * A link counts as "book_appointment" when it points to a location's Booking Page URL, the Phreesia URL, or a
- * standard booking path (/schedule-appointment, /book-appointment, /request-an-appointment …). Add rules or
- * selectors with the dacs_cta_rules filter.
+ * A link counts as "book_appointment" when it points to a standard booking path (/schedule-appointment,
+ * /book-appointment, /request-an-appointment …), a Phreesia URL, or a location's Booking Page URL on another site
+ * (an external scheduler). Booking Page URLs on this site are ignored: they are often the location's own page.
+ * Add rules or selectors with the dacs_cta_rules filter.
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
@@ -33,11 +34,16 @@ function dacs_cta_default_booking_paths() {
  */
 function dacs_cta_rules() {
 	$urls = dacs_cta_default_booking_paths();
+	$self = strtolower( preg_replace( '/^www\./i', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
 	if ( function_exists( 'dacs_get_locations' ) ) {
 		foreach ( dacs_get_locations() as $loc ) {
-			foreach ( array( $loc['booking_url'], $loc['phreesia_url'] ) as $u ) {
-				if ( $u !== '' ) $urls[] = $u;
-			}
+			// Phreesia is always a booking link. A Booking Page URL counts only when it's on another site
+			// (an external scheduler): many sites set it to the location's own page (/location/dover-nh/),
+			// and tagging those would count every location link as a booking. Internal booking pages are
+			// covered by the standard paths above.
+			if ( $loc['phreesia_url'] !== '' ) $urls[] = $loc['phreesia_url'];
+			$host = strtolower( preg_replace( '/^www\./i', '', (string) wp_parse_url( $loc['booking_url'], PHP_URL_HOST ) ) );
+			if ( $loc['booking_url'] !== '' && $host !== '' && $host !== $self ) $urls[] = $loc['booking_url'];
 		}
 	}
 	$global_phreesia = function_exists( 'dacs_opt' ) ? (string) dacs_opt( 'phreesia_url', '' ) : '';

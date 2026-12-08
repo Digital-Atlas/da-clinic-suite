@@ -42,7 +42,7 @@ The Freshpaint environment ID is global (`DACS_FRESHPAINT_ENV_ID` in `da-clinic-
 
 ## CTA tracking (Freshpaint)
 
-The CTA Tracking module adds the class `dacs-cta-book-appointment` and `data-dacs-cta="book_appointment"` to every booking link: each location's Booking Page URL and Phreesia URL, the global Phreesia URL, and standard paths such as `/schedule-appointment` and `/book-appointment`. Each link also gets `dacs-cta-at-{top-bar|header|mobile-menu|footer|content}`.
+The CTA Tracking module adds the class `dacs-cta-book-appointment` and `data-dacs-cta="book_appointment"` to every booking link: standard paths such as `/schedule-appointment` and `/book-appointment`, the Phreesia URLs, and a location's Booking Page URL when it points to another site (an external scheduler). Booking Page URLs on the site itself are ignored, because they are often the location's own page. Each link also gets `dacs-cta-at-{top-bar|header|mobile-menu|footer|content}`.
 
 In each site's Freshpaint environment, create one event:
 
