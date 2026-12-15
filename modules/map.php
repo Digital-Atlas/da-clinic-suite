@@ -10,10 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 const DACS_MAPLIBRE_BASE = 'https://freshpaint-hipaa-maps.com/maplibre-gl@3.x/dist/';
 
 add_action( 'wp_enqueue_scripts', function () {
+	// MapLibre (~340 KB with tiles, sprites and fonts) is NOT enqueued: assets/map.js loads it on demand,
+	// when a map comes within ~800px of the viewport (or at once if it is already on screen), so maps
+	// below the fold cost nothing at page load. The handles stay registered for anything that needs
+	// MapLibre up front; map.js uses an already-loaded maplibregl if one is there.
 	wp_register_style( 'dacs-maplibre', DACS_MAPLIBRE_BASE . 'maplibre-gl.css', array(), null );
-	wp_register_style( 'dacs-map', DACS_URL . 'assets/map.css', array( 'dacs-maplibre' ), dacs_asset_ver( 'map.css' ) );
+	wp_register_style( 'dacs-map', DACS_URL . 'assets/map.css', array(), dacs_asset_ver( 'map.css' ) );
 	wp_register_script( 'dacs-maplibre', DACS_MAPLIBRE_BASE . 'maplibre-gl.js', array(), null, true );
-	wp_register_script( 'dacs-map', DACS_URL . 'assets/map.js', array( 'dacs-maplibre' ), dacs_asset_ver( 'map.js' ), true );
+	wp_register_script( 'dacs-map', DACS_URL . 'assets/map.js', array(), dacs_asset_ver( 'map.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	wp_localize_script( 'dacs-map', 'dacsMapAssets', array(
+		'js'  => DACS_MAPLIBRE_BASE . 'maplibre-gl.js',
+		'css' => DACS_MAPLIBRE_BASE . 'maplibre-gl.css',
+	) );
 } );
 
 /** Map markers: clinic locations with coordinates, else the legacy Freshpaint list. */

@@ -100,21 +100,57 @@
 		for (var i = 0; i < maps.length; i++) build(maps[i]);
 	}
 
-	// MapLibre can arrive after this file: performance plugins (FlyingPress "delay JS", WP Rocket,
-	// consent managers) re-inject it async or only after the visitor interacts. Build as soon as it's
-	// there instead of giving up. A capture-phase listener sees the load event of any <script>,
-	// including ones injected later, so there is no timeout to outlast.
-	function onScriptLoad() {
-		if (typeof maplibregl === 'undefined') return;
-		document.removeEventListener('load', onScriptLoad, true);
-		buildAll();
+	// Lazy loading: MapLibre is fetched only when a map is about to be seen, so a map at the bottom
+	// of a page adds nothing to page load. It starts when a map comes within LAZY_MARGIN of the
+	// viewport (IntersectionObserver); a map that is already on screen at load, or reached through
+	// an anchor link, loads at once. Without IntersectionObserver support it loads straight away.
+	// If maplibregl is already on the page (another plugin, a theme, an older setup that enqueues
+	// it), the maps are built at once. Performance plugins that delay this file (FlyingPress
+	// "delay JS", WP Rocket) still work: everything starts when this file finally runs.
+	var LAZY_MARGIN = '800px 0px';
+	var assets = window.dacsMapAssets || {
+		js: 'https://freshpaint-hipaa-maps.com/maplibre-gl@3.x/dist/maplibre-gl.js',
+		css: 'https://freshpaint-hipaa-maps.com/maplibre-gl@3.x/dist/maplibre-gl.css'
+	};
+	var loading = false;
+
+	function loadMapLibre() {
+		if (loading) return;
+		loading = true;
+		if (typeof maplibregl !== 'undefined') return buildAll();
+
+		if (!document.querySelector('link[href="' + assets.css + '"]')) {
+			var css = document.createElement('link');
+			css.rel = 'stylesheet';
+			css.href = assets.css;
+			document.head.appendChild(css);
+		}
+		var existing = document.querySelector('script[src="' + assets.js + '"]');
+		if (existing) {
+			// Enqueued elsewhere (and maybe held back by a delay-JS plugin): wait for it.
+			existing.addEventListener('load', buildAll);
+			return;
+		}
+		var js = document.createElement('script');
+		js.src = assets.js;
+		js.async = true;
+		js.onload = buildAll;
+		js.onerror = function () { if (window.console) console.warn('[Clinic Suite map] MapLibre failed to load: ' + assets.js); };
+		document.head.appendChild(js);
 	}
 
 	function init() {
-		if (!document.querySelector('[data-dacs-map]')) return;
+		var maps = document.querySelectorAll('[data-dacs-map]');
+		if (!maps.length) return;
 		if (typeof maplibregl !== 'undefined') return buildAll();
-		document.addEventListener('load', onScriptLoad, true);
-		window.addEventListener('load', onScriptLoad);
+
+		if (!('IntersectionObserver' in window)) return loadMapLibre();
+		var io = new IntersectionObserver(function (entries) {
+			for (var i = 0; i < entries.length; i++) {
+				if (entries[i].isIntersecting) { io.disconnect(); loadMapLibre(); return; }
+			}
+		}, { rootMargin: LAZY_MARGIN });
+		for (var i = 0; i < maps.length; i++) io.observe(maps[i]);
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

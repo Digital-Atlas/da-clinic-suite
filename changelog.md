@@ -1,8 +1,14 @@
 # Digital Atlas Clinic Suite — Changelog
 
-**Current Version:** 3.5.1
+**Current Version:** 3.6.0
 
 ---
+
+### [v3.6.0] - Map: MapLibre loads only when the map is about to be seen
+* **Lazy-loaded map:** MapLibre (`maplibre-gl.js` and `.css`, about 340 KB with its tiles, sprites and fonts, and ~550 ms of main-thread work) is no longer enqueued at page load. `assets/map.js` now loads it itself when a map comes within 800px of the viewport, then builds the map as before. A map at the bottom of a page (Gainesville homepage, ~4,800px down) no longer affects load time or Lighthouse TBT; a map already on screen, or reached through an anchor link, loads at once.
+* **No dependency on performance plugins:** maps were only deferred where FlyingPress "delay JS" happened to catch MapLibre (Gainesville Contact, but not the homepage). That setting is no longer needed for the map and can be removed from FlyingPress's delay list.
+* `map.js` is now enqueued with the `defer` strategy and no longer depends on the `dacs-maplibre` handles, which stay registered. If `maplibregl` is already on the page (enqueued by a theme or another plugin), the maps are built straight away as before. `map.css` no longer depends on the MapLibre stylesheet.
+* The MapLibre URLs are passed to the script as `dacsMapAssets` (from `DACS_MAPLIBRE_BASE`).
 
 ### [v3.5.1] - Fix: location links counted as booking clicks
 * **Only real booking links are tagged:** 3.5.0 treated every location's Booking Page URL as a booking link. Many sites set that field to the location's own page (Seacoast: `/location/dover-nh/` and four more), so menu items, location cards and footer links all got `dacs-cta-book-appointment` and their clicks would have counted as bookings. A Booking Page URL now counts only when it points to another site (an external scheduler). Booking pages on the site itself are still tagged through the standard paths (`/schedule-appointment`, `/book-appointment` …), and Phreesia URLs are unchanged.
